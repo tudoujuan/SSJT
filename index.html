@@ -11,9 +11,11 @@
             box-sizing: border-box;
         }
         
+        @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;700;900&display=swap');
+        
         body {
-            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            font-family: 'Noto Sans SC', 'Microsoft YaHei', 'SimHei', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
             min-height: 100vh;
             overflow: hidden;
         }
@@ -28,9 +30,20 @@
         }
         
         #gameCanvas {
-            border: 4px solid #4a5568;
-            border-radius: 8px;
-            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5), 0 0 60px rgba(100, 200, 255, 0.2);
+            border: 4px solid transparent;
+            border-radius: 12px;
+            background: linear-gradient(#1a1a2e, #1a1a2e) padding-box,
+                        linear-gradient(135deg, #ffd700, #ff6b6b, #4ecdc4, #ffd700) border-box;
+            box-shadow: 
+                0 0 30px rgba(0, 0, 0, 0.8),
+                0 0 60px rgba(255, 215, 0, 0.1),
+                inset 0 0 50px rgba(0, 0, 0, 0.3);
+            animation: canvasGlow 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes canvasGlow {
+            0% { box-shadow: 0 0 30px rgba(0, 0, 0, 0.8), 0 0 60px rgba(255, 215, 0, 0.1), inset 0 0 50px rgba(0, 0, 0, 0.3); }
+            100% { box-shadow: 0 0 30px rgba(0, 0, 0, 0.8), 0 0 80px rgba(78, 205, 196, 0.15), inset 0 0 50px rgba(0, 0, 0, 0.3); }
         }
         
         #uiOverlay {
@@ -48,197 +61,383 @@
         
         #topBar {
             position: absolute;
-            top: 10px;
+            top: 15px;
             left: 50%;
             transform: translateX(-50%);
             display: flex;
-            gap: 30px;
-            background: rgba(0, 0, 0, 0.7);
-            padding: 10px 30px;
-            border-radius: 20px;
-            border: 2px solid #4a5568;
+            gap: 35px;
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.95) 0%, rgba(22, 33, 62, 0.95) 100%);
+            padding: 12px 35px;
+            border-radius: 25px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                0 0 20px rgba(255, 215, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
         }
         
         .statItem {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
             color: #fff;
-            font-size: 18px;
-            font-weight: bold;
+            font-size: 19px;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            letter-spacing: 0.5px;
         }
         
         .statIcon {
-            font-size: 24px;
+            font-size: 28px;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+            animation: iconBounce 2s ease-in-out infinite;
         }
         
-        #gold { color: #ffd700; }
-        #lives { color: #ff6b6b; }
-        #wave { color: #4ecdc4; }
+        @keyframes iconBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+        
+        #gold { color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+        #lives { color: #ff6b6b; text-shadow: 0 0 10px rgba(255, 107, 107, 0.5); }
+        #wave { color: #4ecdc4; text-shadow: 0 0 10px rgba(78, 205, 196, 0.5); }
         
         #beastPanel {
             position: absolute;
-            bottom: 10px;
+            bottom: 15px;
             left: 50%;
             transform: translateX(-50%);
             display: flex;
-            gap: 15px;
-            background: rgba(0, 0, 0, 0.8);
-            padding: 15px 25px;
-            border-radius: 15px;
-            border: 2px solid #4a5568;
+            gap: 18px;
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.95) 0%, rgba(22, 33, 62, 0.95) 100%);
+            padding: 18px 28px;
+            border-radius: 20px;
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            box-shadow: 
+                0 -8px 32px rgba(0, 0, 0, 0.4),
+                0 0 30px rgba(78, 205, 196, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
         }
         
         .beastCard {
-            width: 80px;
-            height: 100px;
-            background: linear-gradient(180deg, #2d3748 0%, #1a202c 100%);
-            border: 3px solid #4a5568;
-            border-radius: 10px;
+            width: 90px;
+            height: 115px;
+            background: linear-gradient(180deg, #3d4a5c 0%, #2a3441 50%, #1a202c 100%);
+            border: 3px solid #5a6778;
+            border-radius: 14px;
             cursor: pointer;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            transition: all 0.2s;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 4px 15px rgba(0, 0, 0, 0.3),
+                inset 0 2px 0 rgba(255, 255, 255, 0.1);
+        }
+        
+        .beastCard::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 40%,
+                rgba(255, 255, 255, 0.1) 50%,
+                transparent 60%
+            );
+            transform: rotate(45deg);
+            transition: all 0.5s;
+        }
+        
+        .beastCard:hover::before {
+            animation: shine 0.8s ease-out;
+        }
+        
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
         }
         
         .beastCard:hover {
-            transform: translateY(-5px);
+            transform: translateY(-8px) scale(1.05);
             border-color: #ffd700;
-            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+            box-shadow: 
+                0 12px 30px rgba(255, 215, 0, 0.4),
+                0 0 40px rgba(255, 215, 0, 0.2),
+                inset 0 2px 0 rgba(255, 255, 255, 0.2);
         }
         
         .beastCard.selected {
             border-color: #4ecdc4;
-            box-shadow: 0 0 20px rgba(78, 205, 196, 0.6);
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 
+                0 12px 30px rgba(78, 205, 196, 0.5),
+                0 0 50px rgba(78, 205, 196, 0.3),
+                inset 0 2px 0 rgba(255, 255, 255, 0.2);
+            animation: selectedPulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes selectedPulse {
+            0%, 100% { box-shadow: 0 12px 30px rgba(78, 205, 196, 0.5), 0 0 50px rgba(78, 205, 196, 0.3); }
+            50% { box-shadow: 0 12px 30px rgba(78, 205, 196, 0.6), 0 0 70px rgba(78, 205, 196, 0.4); }
         }
         
         .beastCard.disabled {
-            opacity: 0.5;
+            opacity: 0.4;
             cursor: not-allowed;
+            filter: grayscale(0.7);
+        }
+        
+        .beastCard.disabled:hover {
+            transform: none;
+            border-color: #5a6778;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
         }
         
         .beastEmoji {
-            font-size: 36px;
-            margin-bottom: 5px;
+            font-size: 42px;
+            margin-bottom: 6px;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+            transition: transform 0.3s;
+        }
+        
+        .beastCard:hover .beastEmoji {
+            transform: scale(1.15);
         }
         
         .beastName {
-            font-size: 12px;
+            font-size: 13px;
             color: #e2e8f0;
-            font-weight: bold;
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
         }
         
         .beastCost {
-            font-size: 11px;
+            font-size: 12px;
             color: #ffd700;
-            margin-top: 3px;
+            margin-top: 4px;
+            font-weight: 700;
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
         }
         
         #itemPanel {
             position: absolute;
-            right: 10px;
+            right: 15px;
             top: 50%;
             transform: translateY(-50%);
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            background: rgba(0, 0, 0, 0.8);
-            padding: 15px;
-            border-radius: 15px;
-            border: 2px solid #4a5568;
+            gap: 12px;
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.95) 0%, rgba(22, 33, 62, 0.95) 100%);
+            padding: 16px;
+            border-radius: 18px;
+            border: 2px solid rgba(128, 90, 213, 0.3);
+            box-shadow: 
+                -8px 0 32px rgba(0, 0, 0, 0.4),
+                0 0 30px rgba(128, 90, 213, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
         }
         
         .itemCard {
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(180deg, #553c9a 0%, #44337a 100%);
+            width: 65px;
+            height: 65px;
+            background: linear-gradient(180deg, #6b46c1 0%, #553c9a 50%, #44337a 100%);
             border: 2px solid #805ad5;
-            border-radius: 10px;
+            border-radius: 12px;
             cursor: pointer;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            transition: all 0.2s;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            box-shadow: 
+                0 4px 12px rgba(128, 90, 213, 0.3),
+                inset 0 2px 0 rgba(255, 255, 255, 0.1);
+        }
+        
+        .itemCard::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #ffd700, #ff6b6b, #4ecdc4, #ffd700);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: -1;
+            animation: rotate 4s linear infinite;
+        }
+        
+        @keyframes rotate {
+            0% { background: linear-gradient(135deg, #ffd700, #ff6b6b, #4ecdc4, #ffd700); }
+            100% { background: linear-gradient(225deg, #ffd700, #ff6b6b, #4ecdc4, #ffd700); }
         }
         
         .itemCard:hover {
-            transform: scale(1.1);
-            box-shadow: 0 0 15px rgba(128, 90, 213, 0.6);
+            transform: scale(1.12) translateX(-5px);
+            box-shadow: 
+                0 8px 25px rgba(128, 90, 213, 0.5),
+                0 0 30px rgba(128, 90, 213, 0.3);
+        }
+        
+        .itemCard:hover::after {
+            opacity: 1;
         }
         
         .itemCard.disabled {
-            opacity: 0.5;
+            opacity: 0.4;
             cursor: not-allowed;
+            filter: grayscale(0.7);
+        }
+        
+        .itemCard.disabled:hover {
+            transform: none;
+            box-shadow: 0 4px 12px rgba(128, 90, 213, 0.3);
+        }
+        
+        .itemCard.disabled:hover::after {
+            opacity: 0;
         }
         
         .itemEmoji {
-            font-size: 24px;
+            font-size: 28px;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+            transition: transform 0.3s;
+        }
+        
+        .itemCard:hover .itemEmoji {
+            transform: scale(1.2);
         }
         
         .itemCount {
-            font-size: 10px;
+            font-size: 11px;
             color: #e2e8f0;
             margin-top: 2px;
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
         }
         
         #upgradePanel {
             position: absolute;
-            background: rgba(0, 0, 0, 0.9);
-            padding: 15px;
-            border-radius: 10px;
-            border: 2px solid #ffd700;
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.98) 0%, rgba(22, 33, 62, 0.98) 100%);
+            padding: 20px;
+            border-radius: 16px;
+            border: 2px solid rgba(255, 215, 0, 0.4);
             display: none;
             color: #fff;
-            min-width: 200px;
+            min-width: 220px;
+            box-shadow: 
+                0 15px 40px rgba(0, 0, 0, 0.5),
+                0 0 50px rgba(255, 215, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            animation: panelSlide 0.3s ease-out;
+        }
+        
+        @keyframes panelSlide {
+            from { opacity: 0; transform: scale(0.9) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
         }
         
         #upgradePanel h3 {
             color: #ffd700;
-            margin-bottom: 10px;
+            margin-bottom: 15px;
             text-align: center;
+            font-size: 18px;
+            font-weight: 900;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+            letter-spacing: 1px;
         }
         
         .upgradeInfo {
             font-size: 14px;
-            margin: 5px 0;
+            margin: 8px 0;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .upgradeInfo span:first-child {
+            color: #a0aec0;
+            font-weight: 500;
+        }
+        
+        .upgradeInfo span:last-child {
+            color: #4ecdc4;
+            font-weight: 700;
         }
         
         .upgradeBtn {
             width: 100%;
-            padding: 10px;
-            margin-top: 10px;
-            background: linear-gradient(180deg, #ffd700 0%, #f6ad55 100%);
+            padding: 12px;
+            margin-top: 15px;
+            background: linear-gradient(180deg, #ffd700 0%, #f6ad55 50%, #ed8936 100%);
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             cursor: pointer;
-            font-weight: bold;
-            font-size: 14px;
-            transition: all 0.2s;
+            font-weight: 900;
+            font-size: 15px;
+            color: #1a202c;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                0 4px 15px rgba(237, 137, 54, 0.4),
+                inset 0 2px 0 rgba(255, 255, 255, 0.3);
+            letter-spacing: 0.5px;
         }
         
-        .upgradeBtn:hover {
-            transform: scale(1.05);
+        .upgradeBtn:hover:not(.disabled) {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 8px 25px rgba(237, 137, 54, 0.5),
+                0 0 30px rgba(255, 215, 0, 0.2),
+                inset 0 2px 0 rgba(255, 255, 255, 0.3);
+        }
+        
+        .upgradeBtn:active:not(.disabled) {
+            transform: translateY(0);
         }
         
         .upgradeBtn.disabled {
-            background: #666;
+            background: linear-gradient(180deg, #4a5568 0%, #2d3748 100%);
             cursor: not-allowed;
+            color: #a0aec0;
+            box-shadow: none;
         }
         
         .sellBtn {
             width: 100%;
-            padding: 8px;
-            margin-top: 8px;
-            background: linear-gradient(180deg, #fc8181 0%, #f56565 100%);
+            padding: 10px;
+            margin-top: 10px;
+            background: linear-gradient(180deg, #fc8181 0%, #f56565 50%, #e53e3e 100%);
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             cursor: pointer;
-            font-weight: bold;
-            font-size: 12px;
+            font-weight: 700;
+            font-size: 13px;
+            color: #fff;
+            transition: all 0.3s;
+            box-shadow: 
+                0 4px 12px rgba(229, 62, 62, 0.4),
+                inset 0 2px 0 rgba(255, 255, 255, 0.2);
+        }
+        
+        .sellBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 8px 20px rgba(229, 62, 62, 0.5),
+                0 0 25px rgba(245, 101, 101, 0.2);
         }
         
         #startScreen, #gameOverScreen, #victoryScreen {
@@ -247,7 +446,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.9);
+            background: radial-gradient(ellipse at center, rgba(26, 26, 46, 0.97) 0%, rgba(0, 0, 0, 0.99) 100%);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -260,58 +459,142 @@
             display: none;
         }
         
+        #startScreen::before, #gameOverScreen::before, #victoryScreen::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(2px 2px at 20% 30%, rgba(255, 215, 0, 0.3), transparent),
+                radial-gradient(2px 2px at 70% 60%, rgba(78, 205, 196, 0.3), transparent),
+                radial-gradient(2px 2px at 50% 80%, rgba(255, 107, 107, 0.3), transparent),
+                radial-gradient(2px 2px at 30% 70%, rgba(128, 90, 213, 0.3), transparent);
+            animation: twinkle 3s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+        
         #startScreen h1, #gameOverScreen h1, #victoryScreen h1 {
-            font-size: 60px;
-            margin-bottom: 20px;
-            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+            font-size: 72px;
+            margin-bottom: 25px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            animation: titlePulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes titlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
         }
         
         #startScreen h1 {
-            color: #ffd700;
+            background: linear-gradient(135deg, #ffd700 0%, #ff6b6b 50%, #4ecdc4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.5));
         }
         
         #gameOverScreen h1 {
-            color: #ff6b6b;
+            background: linear-gradient(135deg, #ff6b6b 0%, #fc8181 50%, #feb2b2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 30px rgba(255, 107, 107, 0.5));
         }
         
         #victoryScreen h1 {
-            color: #4ecdc4;
+            background: linear-gradient(135deg, #4ecdc4 0%, #38b2ac 50%, #81e6d9 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 30px rgba(78, 205, 196, 0.5));
         }
         
         .subtitle {
-            font-size: 24px;
-            margin-bottom: 40px;
+            font-size: 28px;
+            margin-bottom: 50px;
             color: #a0aec0;
+            font-weight: 500;
+            letter-spacing: 2px;
         }
         
         .startBtn {
-            padding: 20px 60px;
-            font-size: 24px;
-            font-weight: bold;
-            background: linear-gradient(180deg, #4ecdc4 0%, #44a08d 100%);
+            padding: 22px 70px;
+            font-size: 26px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #4ecdc4 0%, #38b2ac 50%, #319795 100%);
             border: none;
-            border-radius: 15px;
+            border-radius: 18px;
             color: #fff;
             cursor: pointer;
-            transition: all 0.3s;
-            box-shadow: 0 5px 20px rgba(78, 205, 196, 0.4);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                0 8px 30px rgba(78, 205, 196, 0.5),
+                0 0 50px rgba(78, 205, 196, 0.2),
+                inset 0 2px 0 rgba(255, 255, 255, 0.3);
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .startBtn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 40%,
+                rgba(255, 255, 255, 0.3) 50%,
+                transparent 60%
+            );
+            transform: rotate(45deg);
+            animation: btnShine 3s ease-in-out infinite;
+        }
+        
+        @keyframes btnShine {
+            0%, 100% { left: -100%; }
+            50% { left: 100%; }
         }
         
         .startBtn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 30px rgba(78, 205, 196, 0.6);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 
+                0 15px 40px rgba(78, 205, 196, 0.6),
+                0 0 80px rgba(78, 205, 196, 0.3),
+                inset 0 2px 0 rgba(255, 255, 255, 0.3);
+        }
+        
+        .startBtn:active {
+            transform: translateY(0) scale(1.02);
         }
         
         .instructions {
-            max-width: 500px;
+            max-width: 550px;
             text-align: center;
-            margin-top: 40px;
-            padding: 20px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 15px;
-            line-height: 1.8;
-            font-size: 14px;
+            margin-top: 50px;
+            padding: 25px 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 18px;
+            line-height: 2;
+            font-size: 15px;
             color: #a0aec0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .instructions p:first-child {
+            font-size: 18px;
+            font-weight: 700;
+            color: #4ecdc4;
+            margin-bottom: 10px;
         }
         
         #waveAnnouncement {
@@ -319,12 +602,22 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            font-size: 48px;
-            font-weight: bold;
+            font-size: 56px;
+            font-weight: 900;
             color: #ff6b6b;
-            text-shadow: 0 0 20px rgba(255, 107, 107, 0.8);
+            text-shadow: 
+                0 0 20px rgba(255, 107, 107, 0.8),
+                0 0 40px rgba(255, 107, 107, 0.4),
+                0 4px 8px rgba(0, 0, 0, 0.5);
             display: none;
             z-index: 50;
+            letter-spacing: 3px;
+            animation: waveIn 0.5s ease-out;
+        }
+        
+        @keyframes waveIn {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
         }
         
         #bossAnnouncement {
@@ -332,13 +625,23 @@
             top: 30%;
             left: 50%;
             transform: translate(-50%, -50%);
-            font-size: 56px;
-            font-weight: bold;
+            font-size: 64px;
+            font-weight: 900;
             color: #ff0000;
-            text-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+            text-shadow: 
+                0 0 30px rgba(255, 0, 0, 1),
+                0 0 60px rgba(255, 0, 0, 0.6),
+                0 4px 8px rgba(0, 0, 0, 0.5);
             display: none;
             z-index: 50;
-            animation: pulse 0.5s infinite;
+            letter-spacing: 4px;
+            animation: pulse 0.5s infinite, bossShake 0.1s infinite;
+        }
+        
+        @keyframes bossShake {
+            0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+            25% { transform: translate(-50%, -50%) rotate(-1deg); }
+            75% { transform: translate(-50%, -50%) rotate(1deg); }
         }
         
         @keyframes pulse {
@@ -358,15 +661,34 @@
         
         .damageNumber {
             position: absolute;
-            font-weight: bold;
-            font-size: 16px;
+            font-weight: 900;
+            font-size: 18px;
             animation: floatUp 1s ease-out forwards;
             pointer-events: none;
+            text-shadow: 
+                0 0 5px rgba(0, 0, 0, 0.8),
+                0 1px 2px rgba(0, 0, 0, 0.5);
         }
         
         @keyframes floatUp {
-            0% { opacity: 1; transform: translateY(0); }
-            100% { opacity: 0; transform: translateY(-50px); }
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            50% { opacity: 1; transform: translateY(-25px) scale(1.2); }
+            100% { opacity: 0; transform: translateY(-60px) scale(0.8); }
+        }
+        
+        .placement-spot {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0.6;
+            animation: spotPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes spotPulse {
+            0%, 100% { transform: scale(1); opacity: 0.4; }
+            50% { transform: scale(1.1); opacity: 0.7; }
         }
     </style>
 </head>
@@ -1276,8 +1598,13 @@
             }
         }
 
+        let waveCompleteProcessing = false;
+        
         function checkWaveComplete() {
+            if (waveCompleteProcessing) return;
+            
             if (gameState.allZombiesSpawned && zombies.every(z => !z.isAlive)) {
+                waveCompleteProcessing = true;
                 gameState.waveInProgress = false;
                 
                 const waveBonus = 50 + gameState.wave * 20;
@@ -1301,13 +1628,29 @@
                     gameState.wave++;
                     updateUI();
                     
+                    showWaveCompleteNotification();
+                    
                     setTimeout(() => {
                         if (gameState.isPlaying) {
+                            waveCompleteProcessing = false;
                             startWave();
+                        } else {
+                            waveCompleteProcessing = false;
                         }
                     }, 5000);
                 }
             }
+        }
+        
+        function showWaveCompleteNotification() {
+            const announcement = document.getElementById('waveAnnouncement');
+            announcement.textContent = `波次 ${gameState.wave - 1} 完成! 准备下一波...`;
+            announcement.style.color = '#4ecdc4';
+            announcement.style.display = 'block';
+            setTimeout(() => {
+                announcement.style.display = 'none';
+                announcement.style.color = '#ff6b6b';
+            }, 2000);
         }
 
         function updateUI() {
@@ -1492,6 +1835,8 @@
             drawBase();
 
             if (gameState.selectedBeast) {
+                drawPlacementSpots();
+                
                 const mouseX = lastMouseX - canvas.offsetLeft;
                 const mouseY = lastMouseY - canvas.offsetTop;
                 
@@ -1499,23 +1844,69 @@
                 
                 ctx.beginPath();
                 ctx.arc(mouseX, mouseY, BEAST_TYPES[gameState.selectedBeast].range, 0, Math.PI * 2);
-                ctx.fillStyle = canPlace ? 'rgba(78, 205, 196, 0.2)' : 'rgba(255, 107, 107, 0.2)';
+                ctx.fillStyle = canPlace ? 'rgba(78, 205, 196, 0.15)' : 'rgba(255, 107, 107, 0.15)';
                 ctx.fill();
-                ctx.strokeStyle = canPlace ? '#4ecdc4' : '#ff6b6b';
+                ctx.strokeStyle = canPlace ? 'rgba(78, 205, 196, 0.6)' : 'rgba(255, 107, 107, 0.6)';
                 ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
                 ctx.stroke();
+                ctx.setLineDash([]);
 
-                ctx.globalAlpha = 0.6;
+                ctx.globalAlpha = 0.7;
                 ctx.beginPath();
-                ctx.arc(mouseX, mouseY, 25, 0, Math.PI * 2);
-                ctx.fillStyle = canPlace ? BEAST_TYPES[gameState.selectedBeast].color : '#ff6b6b';
+                ctx.arc(mouseX, mouseY, 28, 0, Math.PI * 2);
+                const previewGradient = ctx.createRadialGradient(mouseX, mouseY, 0, mouseX, mouseY, 28);
+                if (canPlace) {
+                    previewGradient.addColorStop(0, BEAST_TYPES[gameState.selectedBeast].color);
+                    previewGradient.addColorStop(1, 'rgba(78, 205, 196, 0.3)');
+                } else {
+                    previewGradient.addColorStop(0, 'rgba(255, 107, 107, 0.8)');
+                    previewGradient.addColorStop(1, 'rgba(255, 107, 107, 0.2)');
+                }
+                ctx.fillStyle = previewGradient;
                 ctx.fill();
-                ctx.font = '28px Arial';
+                ctx.strokeStyle = canPlace ? '#fff' : '#ff6b6b';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.font = '32px Arial';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(BEAST_TYPES[gameState.selectedBeast].emoji, mouseX, mouseY);
                 ctx.globalAlpha = 1;
             }
+        }
+        
+        function drawPlacementSpots() {
+            const gridSize = 65;
+            const offset = 35;
+            const time = Date.now() / 1000;
+            
+            ctx.save();
+            
+            for (let x = offset; x < canvas.width - offset; x += gridSize) {
+                for (let y = offset; y < canvas.height - offset; y += gridSize) {
+                    if (canPlaceBeast(x, y)) {
+                        const pulse = (Math.sin(time * 2 + x * 0.01 + y * 0.01) + 1) / 2;
+                        const alpha = 0.15 + pulse * 0.2;
+                        
+                        ctx.beginPath();
+                        ctx.arc(x, y, 22, 0, Math.PI * 2);
+                        const spotGradient = ctx.createRadialGradient(x, y, 0, x, y, 22);
+                        spotGradient.addColorStop(0, `rgba(78, 205, 196, ${alpha + 0.2})`);
+                        spotGradient.addColorStop(0.7, `rgba(78, 205, 196, ${alpha})`);
+                        spotGradient.addColorStop(1, `rgba(78, 205, 196, 0)`);
+                        ctx.fillStyle = spotGradient;
+                        ctx.fill();
+                        
+                        ctx.beginPath();
+                        ctx.arc(x, y, 4, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(78, 205, 196, ${0.6 + pulse * 0.4})`;
+                        ctx.fill();
+                    }
+                }
+            }
+            
+            ctx.restore();
         }
 
         function drawBase() {
@@ -1662,6 +2053,7 @@
                 }
             };
 
+            waveCompleteProcessing = false;
             beasts = [];
             zombies = [];
             projectiles = [];
