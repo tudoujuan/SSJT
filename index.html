@@ -308,6 +308,24 @@
             opacity: 0;
         }
         
+        .itemCard.selected {
+            border-color: #ffd700;
+            transform: scale(1.1) translateX(-8px);
+            box-shadow: 
+                0 8px 25px rgba(255, 215, 0, 0.5),
+                0 0 40px rgba(255, 215, 0, 0.3);
+            animation: itemSelectedPulse 1s ease-in-out infinite;
+        }
+        
+        .itemCard.selected::after {
+            opacity: 1;
+        }
+        
+        @keyframes itemSelectedPulse {
+            0%, 100% { box-shadow: 0 8px 25px rgba(255, 215, 0, 0.5), 0 0 40px rgba(255, 215, 0, 0.3); }
+            50% { box-shadow: 0 8px 35px rgba(255, 215, 0, 0.7), 0 0 60px rgba(255, 215, 0, 0.4); }
+        }
+        
         .itemEmoji {
             font-size: 28px;
             filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
@@ -1505,13 +1523,17 @@
         }
 
         function showDamageNumber(x, y, amount, isCrit) {
+            const canvasRect = canvas.getBoundingClientRect();
             const div = document.createElement('div');
             div.className = 'damageNumber';
-            div.style.left = (x + canvas.offsetLeft) + 'px';
-            div.style.top = (y + canvas.offsetTop - 20) + 'px';
+            div.style.left = (canvasRect.left + x) + 'px';
+            div.style.top = (canvasRect.top + y - 20) + 'px';
             div.style.color = isCrit ? '#ff0000' : '#ffd700';
-            div.textContent = (isCrit ? '暴击! ' : '') + amount;
-            document.getElementById('damageNumbers').appendChild(div);
+            div.style.fontWeight = '900';
+            div.style.fontSize = isCrit ? '22px' : '18px';
+            div.style.textShadow = '0 0 10px rgba(0,0,0,0.8), 0 2px 4px rgba(0,0,0,0.5)';
+            div.textContent = (isCrit ? '暴击! ' : '') + Math.floor(amount);
+            document.body.appendChild(div);
             
             setTimeout(() => div.remove(), 1000);
         }
@@ -1873,6 +1895,68 @@
                 ctx.textBaseline = 'middle';
                 ctx.fillText(BEAST_TYPES[gameState.selectedBeast].emoji, mouseX, mouseY);
                 ctx.globalAlpha = 1;
+            } else if (gameState.selectedItem) {
+                const mouseX = lastMouseX - canvas.offsetLeft;
+                const mouseY = lastMouseY - canvas.offsetTop;
+                const time = Date.now() / 1000;
+                
+                if (gameState.selectedItem === 'bomb') {
+                    const pulseRadius = ITEM_TYPES.bomb.radius * (0.9 + Math.sin(time * 4) * 0.1);
+                    
+                    ctx.beginPath();
+                    ctx.arc(mouseX, mouseY, pulseRadius, 0, Math.PI * 2);
+                    const bombGradient = ctx.createRadialGradient(mouseX, mouseY, 0, mouseX, mouseY, pulseRadius);
+                    bombGradient.addColorStop(0, 'rgba(255, 100, 0, 0.3)');
+                    bombGradient.addColorStop(0.5, 'rgba(255, 50, 0, 0.2)');
+                    bombGradient.addColorStop(1, 'rgba(255, 0, 0, 0.05)');
+                    ctx.fillStyle = bombGradient;
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(255, 100, 0, 0.6)';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([8, 4]);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    
+                    ctx.font = '36px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('💣', mouseX, mouseY);
+                    
+                    ctx.font = 'bold 14px Arial';
+                    ctx.fillStyle = '#fff';
+                    ctx.strokeStyle = '#000';
+                    ctx.lineWidth = 3;
+                    ctx.strokeText('点击投掷炸弹', mouseX, mouseY + 45);
+                    ctx.fillText('点击投掷炸弹', mouseX, mouseY + 45);
+                } else if (gameState.selectedItem === 'freeze') {
+                    const pulseRadius = 100 * (0.9 + Math.sin(time * 4) * 0.1);
+                    
+                    ctx.beginPath();
+                    ctx.arc(mouseX, mouseY, pulseRadius, 0, Math.PI * 2);
+                    const freezeGradient = ctx.createRadialGradient(mouseX, mouseY, 0, mouseX, mouseY, pulseRadius);
+                    freezeGradient.addColorStop(0, 'rgba(0, 255, 255, 0.4)');
+                    freezeGradient.addColorStop(0.5, 'rgba(0, 200, 255, 0.2)');
+                    freezeGradient.addColorStop(1, 'rgba(0, 150, 255, 0.05)');
+                    ctx.fillStyle = freezeGradient;
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(0, 255, 255, 0.6)';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([8, 4]);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    
+                    ctx.font = '36px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('❄️', mouseX, mouseY);
+                    
+                    ctx.font = 'bold 14px Arial';
+                    ctx.fillStyle = '#fff';
+                    ctx.strokeStyle = '#000';
+                    ctx.lineWidth = 3;
+                    ctx.strokeText('点击冻结全场', mouseX, mouseY + 45);
+                    ctx.fillText('点击冻结全场', mouseX, mouseY + 45);
+                }
             }
         }
         
@@ -2111,9 +2195,16 @@
                 const type = card.dataset.item;
                 if (gameState.items[type] > 0) {
                     if (type === 'bomb' || type === 'freeze') {
-                        gameState.selectedItem = type;
-                        gameState.selectedBeast = null;
-                        document.querySelectorAll('.beastCard').forEach(c => c.classList.remove('selected'));
+                        if (gameState.selectedItem === type) {
+                            gameState.selectedItem = null;
+                            card.classList.remove('selected');
+                        } else {
+                            gameState.selectedItem = type;
+                            gameState.selectedBeast = null;
+                            document.querySelectorAll('.beastCard').forEach(c => c.classList.remove('selected'));
+                            document.querySelectorAll('.itemCard').forEach(c => c.classList.remove('selected'));
+                            card.classList.add('selected');
+                        }
                     } else {
                         useItem(type, canvas.width / 2, canvas.height / 2);
                     }
@@ -2158,11 +2249,13 @@
             if (gameState.selectedItem === 'bomb') {
                 useItem('bomb', x, y);
                 gameState.selectedItem = null;
+                document.querySelectorAll('.itemCard').forEach(c => c.classList.remove('selected'));
                 return;
             }
             if (gameState.selectedItem === 'freeze') {
                 useItem('freeze', x, y);
                 gameState.selectedItem = null;
+                document.querySelectorAll('.itemCard').forEach(c => c.classList.remove('selected'));
                 return;
             }
 
@@ -2177,7 +2270,9 @@
 
             if (clickedBeast) {
                 gameState.selectedBeast = null;
+                gameState.selectedItem = null;
                 document.querySelectorAll('.beastCard').forEach(c => c.classList.remove('selected'));
+                document.querySelectorAll('.itemCard').forEach(c => c.classList.remove('selected'));
                 showUpgradePanel(clickedBeast, e.clientX, e.clientY);
             } else if (gameState.selectedBeast) {
                 if (canPlaceBeast(x, y) && gameState.gold >= BEAST_TYPES[gameState.selectedBeast].cost) {
@@ -2196,6 +2291,7 @@
             gameState.selectedBeast = null;
             gameState.selectedItem = null;
             document.querySelectorAll('.beastCard').forEach(c => c.classList.remove('selected'));
+            document.querySelectorAll('.itemCard').forEach(c => c.classList.remove('selected'));
             hideUpgradePanel();
         });
 
