@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神兽军团 - 塔防策略游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        #gameContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #gameCanvas {
+            border: 4px solid #4a5568;
+            border-radius: 8px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5), 0 0 60px rgba(100, 200, 255, 0.2);
+        }
+        
+        #uiOverlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        #uiOverlay > * {
+            pointer-events: auto;
+        }
+        
+        #topBar {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 30px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 30px;
+            border-radius: 20px;
+            border: 2px solid #4a5568;
+        }
+        
+        .statItem {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .statIcon {
+            font-size: 24px;
+        }
+        
+        #gold { color: #ffd700; }
+        #lives { color: #ff6b6b; }
+        #wave { color: #4ecdc4; }
+        
+        #beastPanel {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 25px;
+            border-radius: 15px;
+            border: 2px solid #4a5568;
+        }
+        
+        .beastCard {
+            width: 80px;
+            height: 100px;
+            background: linear-gradient(180deg, #2d3748 0%, #1a202c 100%);
+            border: 3px solid #4a5568;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .beastCard:hover {
+            transform: translateY(-5px);
+            border-color: #ffd700;
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+        }
+        
+        .beastCard.selected {
+            border-color: #4ecdc4;
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.6);
+        }
+        
+        .beastCard.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .beastEmoji {
+            font-size: 36px;
+            margin-bottom: 5px;
+        }
+        
+        .beastName {
+            font-size: 12px;
+            color: #e2e8f0;
+            font-weight: bold;
+        }
+        
+        .beastCost {
+            font-size: 11px;
+            color: #ffd700;
+            margin-top: 3px;
+        }
+        
+        #itemPanel {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px solid #4a5568;
+        }
+        
+        .itemCard {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(180deg, #553c9a 0%, #44337a 100%);
+            border: 2px solid #805ad5;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .itemCard:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(128, 90, 213, 0.6);
+        }
+        
+        .itemCard.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .itemEmoji {
+            font-size: 24px;
+        }
+        
+        .itemCount {
+            font-size: 10px;
+            color: #e2e8f0;
+            margin-top: 2px;
+        }
+        
+        #upgradePanel {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #ffd700;
+            display: none;
+            color: #fff;
+            min-width: 200px;
+        }
+        
+        #upgradePanel h3 {
+            color: #ffd700;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .upgradeInfo {
+            font-size: 14px;
+            margin: 5px 0;
+        }
+        
+        .upgradeBtn {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            background: linear-gradient(180deg, #ffd700 0%, #f6ad55 100%);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .upgradeBtn:hover {
+            transform: scale(1.05);
+        }
+        
+        .upgradeBtn.disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+        
+        .sellBtn {
+            width: 100%;
+            padding: 8px;
+            margin-top: 8px;
+            background: linear-gradient(180deg, #fc8181 0%, #f56565 100%);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        #startScreen, #gameOverScreen, #victoryScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            z-index: 100;
+        }
+        
+        #gameOverScreen, #victoryScreen {
+            display: none;
+        }
+        
+        #startScreen h1, #gameOverScreen h1, #victoryScreen h1 {
+            font-size: 60px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+        }
+        
+        #startScreen h1 {
+            color: #ffd700;
+        }
+        
+        #gameOverScreen h1 {
+            color: #ff6b6b;
+        }
+        
+        #victoryScreen h1 {
+            color: #4ecdc4;
+        }
+        
+        .subtitle {
+            font-size: 24px;
+            margin-bottom: 40px;
+            color: #a0aec0;
+        }
+        
+        .startBtn {
+            padding: 20px 60px;
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(180deg, #4ecdc4 0%, #44a08d 100%);
+            border: none;
+            border-radius: 15px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(78, 205, 196, 0.4);
+        }
+        
+        .startBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(78, 205, 196, 0.6);
+        }
+        
+        .instructions {
+            max-width: 500px;
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            line-height: 1.8;
+            font-size: 14px;
+            color: #a0aec0;
+        }
+        
+        #waveAnnouncement {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            font-weight: bold;
+            color: #ff6b6b;
+            text-shadow: 0 0 20px rgba(255, 107, 107, 0.8);
+            display: none;
+            z-index: 50;
+        }
+        
+        #bossAnnouncement {
+            position: absolute;
+            top: 30%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 56px;
+            font-weight: bold;
+            color: #ff0000;
+            text-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+            display: none;
+            z-index: 50;
+            animation: pulse 0.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+        
+        #damageNumbers {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 30;
+        }
+        
+        .damageNumber {
+            position: absolute;
+            font-weight: bold;
+            font-size: 16px;
+            animation: floatUp 1s ease-out forwards;
+            pointer-events: none;
+        }
+        
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-50px); }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="1200" height="700"></canvas>
+        
+        <div id="uiOverlay">
+            <div id="topBar">
+                <div class="statItem">
+                    <span class="statIcon">💰</span>
+                    <span id="gold">300</span>
+                </div>
+                <div class="statItem">
+                    <span class="statIcon">❤️</span>
+                    <span id="lives">20</span>
+                </div>
+                <div class="statItem">
+                    <span class="statIcon">🌊</span>
+                    <span>波次: <span id="wave">1</span>/15</span>
+                </div>
+                <div class="statItem">
+                    <span class="statIcon">👹</span>
+                    <span id="kills">0</span>
+                </div>
+            </div>
+            
+            <div id="beastPanel">
+                <div class="beastCard" data-beast="dragon">
+                    <div class="beastEmoji">🐉</div>
+                    <div class="beastName">火龙</div>
+                    <div class="beastCost">💰 150</div>
+                </div>
+                <div class="beastCard" data-beast="phoenix">
+                    <div class="beastEmoji">🦅</div>
+                    <div class="beastName">凤凰</div>
+                    <div class="beastCost">💰 200</div>
+                </div>
+                <div class="beastCard" data-beast="turtle">
+                    <div class="beastEmoji">🐢</div>
+                    <div class="beastName">玄武</div>
+                    <div class="beastCost">💰 100</div>
+                </div>
+                <div class="beastCard" data-beast="tiger">
+                    <div class="beastEmoji">🐯</div>
+                    <div class="beastName">白虎</div>
+                    <div class="beastCost">💰 180</div>
+                </div>
+                <div class="beastCard" data-beast="unicorn">
+                    <div class="beastEmoji">🦄</div>
+                    <div class="beastName">麒麟</div>
+                    <div class="beastCost">💰 250</div>
+                </div>
+            </div>
+            
+            <div id="itemPanel">
+                <div class="itemCard" data-item="bomb">
+                    <div class="itemEmoji">💣</div>
+                    <div class="itemCount">x<span id="bombCount">3</span></div>
+                </div>
+                <div class="itemCard" data-item="freeze">
+                    <div class="itemEmoji">❄️</div>
+                    <div class="itemCount">x<span id="freezeCount">3</span></div>
+                </div>
+                <div class="itemCard" data-item="gold">
+                    <div class="itemEmoji">💎</div>
+                    <div class="itemCount">x<span id="goldCount">2</span></div>
+                </div>
+                <div class="itemCard" data-item="heal">
+                    <div class="itemEmoji">💖</div>
+                    <div class="itemCount">x<span id="healCount">2</span></div>
+                </div>
+            </div>
+            
+            <div id="upgradePanel">
+                <h3 id="upgradeBeastName">神兽信息</h3>
+                <div class="upgradeInfo" id="upgradeLevel">等级: 1</div>
+                <div class="upgradeInfo" id="upgradeDamage">伤害: 10</div>
+                <div class="upgradeInfo" id="upgradeRange">范围: 100</div>
+                <div class="upgradeInfo" id="upgradeSpeed">攻速: 1.0s</div>
+                <button class="upgradeBtn" id="upgradeBtn">升级 (💰 100)</button>
+                <button class="sellBtn" id="sellBtn">出售 (返还 💰 50)</button>
+            </div>
+            
+            <div id="damageNumbers"></div>
+            
+            <div id="waveAnnouncement">波次 1 开始!</div>
+            <div id="bossAnnouncement">⚠️ BOSS来袭! ⚠️</div>
+        </div>
+        
+        <div id="startScreen">
+            <h1>🐉 神兽军团 🐉</h1>
+            <p class="subtitle">塔防策略游戏</p>
+            <button class="startBtn" id="startBtn">开始游戏</button>
+            <div class="instructions">
+                <p>🎮 <strong>游戏说明</strong></p>
+                <p>点击下方神兽卡片，然后在地图上放置</p>
+                <p>点击已放置的神兽可以升级或出售</p>
+                <p>使用右侧道具获得特殊能力</p>
+                <p>抵御15波僵尸进攻，击败最终BOSS获胜！</p>
+            </div>
+        </div>
+        
+        <div id="gameOverScreen">
+            <h1>💀 游戏结束 💀</h1>
+            <p class="subtitle">基地已被摧毁...</p>
+            <p style="margin-bottom: 30px; color: #ffd700;">击杀数: <span id="finalKills">0</span></p>
+            <button class="startBtn" id="restartBtn">重新开始</button>
+        </div>
+        
+        <div id="victoryScreen">
+            <h1>🏆 胜利! 🏆</h1>
+            <p class="subtitle">恭喜你击败了所有敌人!</p>
+            <p style="margin-bottom: 30px; color: #ffd700;">总击杀: <span id="victoryKills">0</span></p>
+            <button class="startBtn" id="victoryRestartBtn">再来一局</button>
+        </div>
+    </div>
+
+    <script>
+        const CONFIG = {
+            CANVAS_WIDTH: 1200,
+            CANVAS_HEIGHT: 700,
+            TILE_SIZE: 50,
+            INITIAL_GOLD: 300,
+            INITIAL_LIVES: 20,
+            TOTAL_WAVES: 15
+        };
+
+        const BEAST_TYPES = {
+            dragon: {
+                name: '火龙',
+                emoji: '🐉',
+                cost: 150,
+                damage: 15,
+                range: 120,
+                attackSpeed: 1.2,
+                color: '#ff4444',
+                projectileColor: '#ff6b6b',
+                projectileSpeed: 8,
+                special: 'burn',
+                upgrades: [
+                    { damage: 20, range: 130, attackSpeed: 1.1, cost: 120 },
+                    { damage: 30, range: 150, attackSpeed: 0.9, cost: 200 },
+                    { damage: 45, range: 170, attackSpeed: 0.7, cost: 350 }
+                ]
+            },
+            phoenix: {
+                name: '凤凰',
+                emoji: '🦅',
+                cost: 200,
+                damage: 25,
+                range: 150,
+                attackSpeed: 1.5,
+                color: '#ff9900',
+                projectileColor: '#ffcc00',
+                projectileSpeed: 10,
+                special: 'aoe',
+                upgrades: [
+                    { damage: 35, range: 170, attackSpeed: 1.3, cost: 150 },
+                    { damage: 50, range: 200, attackSpeed: 1.1, cost: 280 },
+                    { damage: 70, range: 230, attackSpeed: 0.9, cost: 450 }
+                ]
+            },
+            turtle: {
+                name: '玄武',
+                emoji: '🐢',
+                cost: 100,
+                damage: 8,
+                range: 100,
+                attackSpeed: 0.8,
+                color: '#4a90d9',
+                projectileColor: '#6bb3f0',
+                projectileSpeed: 6,
+                special: 'slow',
+                upgrades: [
+                    { damage: 12, range: 110, attackSpeed: 0.7, cost: 80 },
+                    { damage: 18, range: 130, attackSpeed: 0.6, cost: 150 },
+                    { damage: 28, range: 150, attackSpeed: 0.5, cost: 280 }
+                ]
+            },
+            tiger: {
+                name: '白虎',
+                emoji: '🐯',
+                cost: 180,
+                damage: 30,
+                range: 80,
+                attackSpeed: 0.6,
+                color: '#f0e68c',
+                projectileColor: '#fffacd',
+                projectileSpeed: 12,
+                special: 'critical',
+                upgrades: [
+                    { damage: 45, range: 90, attackSpeed: 0.5, cost: 140 },
+                    { damage: 65, range: 100, attackSpeed: 0.45, cost: 250 },
+                    { damage: 90, range: 120, attackSpeed: 0.4, cost: 400 }
+                ]
+            },
+            unicorn: {
+                name: '麒麟',
+                emoji: '🦄',
+                cost: 250,
+                damage: 20,
+                range: 180,
+                attackSpeed: 2.0,
+                color: '#da70d6',
+                projectileColor: '#ee82ee',
+                projectileSpeed: 7,
+                special: 'chain',
+                upgrades: [
+                    { damage: 30, range: 200, attackSpeed: 1.8, cost: 200 },
+                    { damage: 45, range: 230, attackSpeed: 1.5, cost: 350 },
+                    { damage: 65, range: 260, attackSpeed: 1.2, cost: 500 }
+                ]
+            }
+        };
+
+        const ZOMBIE_TYPES = {
+            normal: {
+                name: '普通僵尸',
+                emoji: '🧟',
+                health: 50,
+                speed: 1,
+                damage: 1,
+                gold: 10,
+                color: '#6b8e23'
+            },
+            fast: {
+                name: '疾速僵尸',
+                emoji: '🏃',
+                health: 30,
+                speed: 2,
+                damage: 1,
+                gold: 15,
+                color: '#20b2aa'
+            },
+            tank: {
+                name: '重装僵尸',
+                emoji: '🦍',
+                health: 200,
+                speed: 0.5,
+                damage: 2,
+                gold: 30,
+                color: '#8b4513'
+            },
+            spitter: {
+                name: '毒雾僵尸',
+                emoji: '☠️',
+                health: 80,
+                speed: 1.2,
+                damage: 1,
+                gold: 20,
+                color: '#9932cc'
+            },
+            boss: {
+                name: 'BOSS',
+                emoji: '👹',
+                health: 1000,
+                speed: 0.4,
+                damage: 5,
+                gold: 200,
+                color: '#ff0000'
+            }
+        };
+
+        const ITEM_TYPES = {
+            bomb: { name: '炸弹', emoji: '💣', damage: 200, radius: 150 },
+            freeze: { name: '冰冻', emoji: '❄️', duration: 5000 },
+            gold: { name: '宝石', emoji: '💎', bonus: 200 },
+            heal: { name: '治疗', emoji: '💖', healAmount: 5 }
+        };
+
+        let gameState = {
+            gold: CONFIG.INITIAL_GOLD,
+            lives: CONFIG.INITIAL_LIVES,
+            wave: 1,
+            kills: 0,
+            isPlaying: false,
+            isPaused: false,
+            selectedBeast: null,
+            selectedPlacedBeast: null,
+            waveInProgress: false,
+            allZombiesSpawned: false,
+            items: {
+                bomb: 3,
+                freeze: 3,
+                gold: 2,
+                heal: 2
+            }
+        };
+
+        let beasts = [];
+        let zombies = [];
+        let projectiles = [];
+        let particles = [];
+        let effects = [];
+
+        const pathPoints = [
+            { x: -30, y: 350 },
+            { x: 100, y: 350 },
+            { x: 100, y: 200 },
+            { x: 300, y: 200 },
+            { x: 300, y: 450 },
+            { x: 500, y: 450 },
+            { x: 500, y: 150 },
+            { x: 700, y: 150 },
+            { x: 700, y: 400 },
+            { x: 900, y: 400 },
+            { x: 900, y: 250 },
+            { x: 1050, y: 250 },
+            { x: 1050, y: 350 },
+            { x: 1230, y: 350 }
+        ];
+
+        const basePosition = { x: 1150, y: 350 };
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        class Beast {
+            constructor(type, x, y) {
+                this.type = type;
+                this.config = BEAST_TYPES[type];
+                this.x = x;
+                this.y = y;
+                this.level = 1;
+                this.damage = this.config.damage;
+                this.range = this.config.range;
+                this.attackSpeed = this.config.attackSpeed;
+                this.attackCooldown = 0;
+                this.target = null;
+                this.angle = 0;
+                this.totalInvested = this.config.cost;
+                this.burnDamage = 0;
+                this.aoeRadius = 0;
+                this.slowAmount = 0;
+                this.critChance = 0;
+                this.chainCount = 0;
+                this.applySpecialEffects();
+            }
+
+            applySpecialEffects() {
+                switch (this.config.special) {
+                    case 'burn':
+                        this.burnDamage = this.damage * 0.3;
+                        break;
+                    case 'aoe':
+                        this.aoeRadius = 50 + this.level * 10;
+                        break;
+                    case 'slow':
+                        this.slowAmount = 0.3 + this.level * 0.1;
+                        break;
+                    case 'critical':
+                        this.critChance = 0.2 + this.level * 0.1;
+                        break;
+                    case 'chain':
+                        this.chainCount = 2 + this.level;
+                        break;
+                }
+            }
+
+            upgrade() {
+                if (this.level >= 4) return false;
+                const upgradeInfo = this.config.upgrades[this.level - 1];
+                if (gameState.gold >= upgradeInfo.cost) {
+                    gameState.gold -= upgradeInfo.cost;
+                    this.totalInvested += upgradeInfo.cost;
+                    this.level++;
+                    this.damage = upgradeInfo.damage;
+                    this.range = upgradeInfo.range;
+                    this.attackSpeed = upgradeInfo.attackSpeed;
+                    this.applySpecialEffects();
+                    updateUI();
+                    createParticles(this.x, this.y, this.config.color, 20);
+                    return true;
+                }
+                return false;
+            }
+
+            getSellValue() {
+                return Math.floor(this.totalInvested * 0.6);
+            }
+
+            findTarget() {
+                let closest = null;
+                let closestProgress = -1;
+                
+                for (const zombie of zombies) {
+                    const dist = Math.hypot(zombie.x - this.x, zombie.y - this.y);
+                    if (dist <= this.range) {
+                        if (zombie.pathProgress > closestProgress) {
+                            closest = zombie;
+                            closestProgress = zombie.pathProgress;
+                        }
+                    }
+                }
+                
+                this.target = closest;
+            }
+
+            attack(dt) {
+                if (this.attackCooldown > 0) {
+                    this.attackCooldown -= dt;
+                    return;
+                }
+
+                if (!this.target || !this.target.isAlive) {
+                    this.findTarget();
+                    if (!this.target) return;
+                }
+
+                const dist = Math.hypot(this.target.x - this.x, this.target.y - this.y);
+                if (dist > this.range) {
+                    this.target = null;
+                    return;
+                }
+
+                this.angle = Math.atan2(this.target.y - this.y, this.target.x - this.x);
+                
+                let finalDamage = this.damage;
+                let isCrit = false;
+                
+                if (this.critChance > 0 && Math.random() < this.critChance) {
+                    finalDamage *= 2;
+                    isCrit = true;
+                }
+
+                projectiles.push(new Projectile(
+                    this.x, this.y,
+                    this.target,
+                    finalDamage,
+                    this.config.projectileColor,
+                    this.config.projectileSpeed,
+                    {
+                        burn: this.burnDamage,
+                        aoe: this.aoeRadius,
+                        slow: this.slowAmount,
+                        isCrit: isCrit,
+                        chain: this.chainCount,
+                        chainTargets: [this.target]
+                    }
+                ));
+
+                this.attackCooldown = this.attackSpeed;
+                createParticles(this.x + Math.cos(this.angle) * 20, 
+                              this.y + Math.sin(this.angle) * 20, 
+                              this.config.projectileColor, 5);
+            }
+
+            update(dt) {
+                this.attack(dt);
+            }
+
+            draw(ctx) {
+                if (gameState.selectedPlacedBeast === this) {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.range, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+                    ctx.fill();
+                }
+
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 25, 0, Math.PI * 2);
+                const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, 25);
+                gradient.addColorStop(0, this.config.color);
+                gradient.addColorStop(1, this.darkenColor(this.config.color, 0.5));
+                ctx.fillStyle = gradient;
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.font = '28px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(this.config.emoji, this.x, this.y);
+
+                if (this.level > 1) {
+                    ctx.font = 'bold 12px Arial';
+                    ctx.fillStyle = '#ffd700';
+                    ctx.fillText('★'.repeat(this.level - 1), this.x, this.y - 30);
+                }
+
+                if (this.attackCooldown > 0 && this.target) {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 28, -Math.PI/2, 
+                           -Math.PI/2 + (1 - this.attackCooldown / this.attackSpeed) * Math.PI * 2);
+                    ctx.strokeStyle = '#4ecdc4';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                }
+            }
+
+            darkenColor(color, factor) {
+                const hex = color.replace('#', '');
+                const r = Math.floor(parseInt(hex.substr(0, 2), 16) * factor);
+                const g = Math.floor(parseInt(hex.substr(2, 2), 16) * factor);
+                const b = Math.floor(parseInt(hex.substr(4, 2), 16) * factor);
+                return `rgb(${r},${g},${b})`;
+            }
+        }
+
+        class Zombie {
+            constructor(type, waveNumber) {
+                this.type = type;
+                this.config = { ...ZOMBIE_TYPES[type] };
+                
+                const waveMultiplier = 1 + (waveNumber - 1) * 0.15;
+                this.config.health = Math.floor(this.config.health * waveMultiplier);
+                this.config.damage = Math.floor(this.config.damage * Math.sqrt(waveMultiplier));
+                
+                this.maxHealth = this.config.health;
+                this.health = this.config.health;
+                this.speed = this.config.speed;
+                this.baseSpeed = this.speed;
+                
+                this.x = pathPoints[0].x;
+                this.y = pathPoints[0].y;
+                this.pathIndex = 0;
+                this.pathProgress = 0;
+                
+                this.isAlive = true;
+                this.slowTimer = 0;
+                this.burnTimer = 0;
+                this.burnDamage = 0;
+                this.frozen = false;
+            }
+
+            takeDamage(amount, effects = {}) {
+                this.health -= amount;
+                showDamageNumber(this.x, this.y, Math.floor(amount), effects.isCrit);
+                
+                if (effects.slow && effects.slow > 0) {
+                    this.slowTimer = 2000;
+                    this.speed = this.baseSpeed * (1 - effects.slow);
+                }
+                
+                if (effects.burn && effects.burn > 0) {
+                    this.burnTimer = 3000;
+                    this.burnDamage = effects.burn;
+                }
+                
+                if (this.health <= 0) {
+                    this.die();
+                }
+            }
+
+            die() {
+                this.isAlive = false;
+                gameState.gold += this.config.gold;
+                gameState.kills++;
+                updateUI();
+                createParticles(this.x, this.y, this.config.color, 15);
+            }
+
+            update(dt) {
+                if (!this.isAlive) return;
+
+                if (this.frozen) return;
+
+                if (this.slowTimer > 0) {
+                    this.slowTimer -= dt * 1000;
+                    if (this.slowTimer <= 0) {
+                        this.speed = this.baseSpeed;
+                    }
+                }
+
+                if (this.burnTimer > 0) {
+                    this.burnTimer -= dt * 1000;
+                    this.takeDamage(this.burnDamage * dt);
+                    if (Math.random() < 0.3) {
+                        createParticles(this.x, this.y, '#ff4444', 2);
+                    }
+                }
+
+                if (this.pathIndex < pathPoints.length - 1) {
+                    const target = pathPoints[this.pathIndex + 1];
+                    const dx = target.x - this.x;
+                    const dy = target.y - this.y;
+                    const dist = Math.hypot(dx, dy);
+
+                    if (dist < this.speed * 60 * dt) {
+                        this.x = target.x;
+                        this.y = target.y;
+                        this.pathIndex++;
+                        this.pathProgress = this.pathIndex / (pathPoints.length - 1);
+                    } else {
+                        this.x += (dx / dist) * this.speed * 60 * dt;
+                        this.y += (dy / dist) * this.speed * 60 * dt;
+                    }
+                } else {
+                    gameState.lives -= this.config.damage;
+                    this.isAlive = false;
+                    updateUI();
+                    
+                    if (gameState.lives <= 0) {
+                        gameOver();
+                    }
+                }
+            }
+
+            draw(ctx) {
+                if (!this.isAlive) return;
+
+                ctx.beginPath();
+                ctx.ellipse(this.x, this.y + 15, 18, 8, 0, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+                ctx.fill();
+
+                const size = this.type === 'boss' ? 50 : 30;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, size / 2, 0, Math.PI * 2);
+                const gradient = ctx.createRadialGradient(this.x - 5, this.y - 5, 0, this.x, this.y, size / 2);
+                gradient.addColorStop(0, this.lightenColor(this.config.color, 0.5));
+                gradient.addColorStop(1, this.config.color);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+                
+                if (this.slowTimer > 0) {
+                    ctx.strokeStyle = '#00ffff';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                }
+                if (this.burnTimer > 0) {
+                    ctx.strokeStyle = '#ff6600';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                }
+
+                const fontSize = this.type === 'boss' ? '36px' : '24px';
+                ctx.font = fontSize + ' Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(this.config.emoji, this.x, this.y);
+
+                const barWidth = size;
+                const barHeight = 6;
+                const barX = this.x - barWidth / 2;
+                const barY = this.y - size / 2 - 12;
+
+                ctx.fillStyle = '#333';
+                ctx.fillRect(barX, barY, barWidth, barHeight);
+
+                const healthPercent = this.health / this.maxHealth;
+                let healthColor = '#4caf50';
+                if (healthPercent < 0.6) healthColor = '#ff9800';
+                if (healthPercent < 0.3) healthColor = '#f44336';
+                
+                ctx.fillStyle = healthColor;
+                ctx.fillRect(barX, barY, barWidth * healthPercent, barHeight);
+
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(barX, barY, barWidth, barHeight);
+            }
+
+            lightenColor(color, factor) {
+                const hex = color.replace('#', '');
+                const r = Math.min(255, Math.floor(parseInt(hex.substr(0, 2), 16) * (1 + factor)));
+                const g = Math.min(255, Math.floor(parseInt(hex.substr(2, 2), 16) * (1 + factor)));
+                const b = Math.min(255, Math.floor(parseInt(hex.substr(4, 2), 16) * (1 + factor)));
+                return `rgb(${r},${g},${b})`;
+            }
+        }
+
+        class Projectile {
+            constructor(x, y, target, damage, color, speed, effects = {}) {
+                this.x = x;
+                this.y = y;
+                this.target = target;
+                this.damage = damage;
+                this.color = color;
+                this.speed = speed;
+                this.effects = effects;
+                this.isAlive = true;
+            }
+
+            update(dt) {
+                if (!this.isAlive || !this.target || !this.target.isAlive) {
+                    this.isAlive = false;
+                    return;
+                }
+
+                const dx = this.target.x - this.x;
+                const dy = this.target.y - this.y;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist < this.speed * 60 * dt) {
+                    this.hit();
+                } else {
+                    this.x += (dx / dist) * this.speed * 60 * dt;
+                    this.y += (dy / dist) * this.speed * 60 * dt;
+                }
+            }
+
+            hit() {
+                if (this.effects.aoe && this.effects.aoe > 0) {
+                    for (const zombie of zombies) {
+                        if (zombie.isAlive) {
+                            const dist = Math.hypot(zombie.x - this.x, zombie.y - this.y);
+                            if (dist <= this.effects.aoe) {
+                                const aoeDamage = this.damage * (1 - dist / this.effects.aoe * 0.5);
+                                zombie.takeDamage(aoeDamage, this.effects);
+                            }
+                        }
+                    }
+                    createParticles(this.x, this.y, this.color, 20);
+                } else {
+                    this.target.takeDamage(this.damage, this.effects);
+                }
+
+                if (this.effects.chain && this.effects.chain > 0) {
+                    let chainDamage = this.damage * 0.6;
+                    let lastTarget = this.target;
+                    let chainCount = this.effects.chain;
+                    const hitTargets = [...this.effects.chainTargets];
+
+                    while (chainCount > 0) {
+                        let nextTarget = null;
+                        let minDist = 150;
+
+                        for (const zombie of zombies) {
+                            if (zombie.isAlive && !hitTargets.includes(zombie)) {
+                                const dist = Math.hypot(zombie.x - lastTarget.x, zombie.y - lastTarget.y);
+                                if (dist < minDist) {
+                                    minDist = dist;
+                                    nextTarget = zombie;
+                                }
+                            }
+                        }
+
+                        if (nextTarget) {
+                            nextTarget.takeDamage(chainDamage, this.effects);
+                            hitTargets.push(nextTarget);
+                            lastTarget = nextTarget;
+                            chainDamage *= 0.6;
+                            chainCount--;
+                            
+                            createParticles((lastTarget.x + nextTarget.x) / 2, 
+                                          (lastTarget.y + nextTarget.y) / 2, 
+                                          '#ee82ee', 8);
+                        } else {
+                            break;
+                        }
+                    }
+                }
+
+                this.isAlive = false;
+            }
+
+            draw(ctx) {
+                if (!this.isAlive) return;
+
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 6, 0, Math.PI * 2);
+                const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, 6);
+                gradient.addColorStop(0, '#fff');
+                gradient.addColorStop(0.5, this.color);
+                gradient.addColorStop(1, this.darkenColor(this.color, 0.5));
+                ctx.fillStyle = gradient;
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(this.x - 3, this.y - 3, 3, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.fill();
+            }
+
+            darkenColor(color, factor) {
+                const hex = color.replace('#', '');
+                const r = Math.floor(parseInt(hex.substr(0, 2), 16) * factor);
+                const g = Math.floor(parseInt(hex.substr(2, 2), 16) * factor);
+                const b = Math.floor(parseInt(hex.substr(4, 2), 16) * factor);
+                return `rgb(${r},${g},${b})`;
+            }
+        }
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.vx = (Math.random() - 0.5) * 8;
+                this.vy = (Math.random() - 0.5) * 8 - 2;
+                this.life = 1;
+                this.decay = 0.02 + Math.random() * 0.02;
+                this.size = 3 + Math.random() * 4;
+            }
+
+            update(dt) {
+                this.x += this.vx * 60 * dt;
+                this.y += this.vy * 60 * dt;
+                this.vy += 0.2 * 60 * dt;
+                this.life -= this.decay;
+            }
+
+            draw(ctx) {
+                if (this.life <= 0) return;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size * this.life, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.life;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function createParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        function showDamageNumber(x, y, amount, isCrit) {
+            const div = document.createElement('div');
+            div.className = 'damageNumber';
+            div.style.left = (x + canvas.offsetLeft) + 'px';
+            div.style.top = (y + canvas.offsetTop - 20) + 'px';
+            div.style.color = isCrit ? '#ff0000' : '#ffd700';
+            div.textContent = (isCrit ? '暴击! ' : '') + amount;
+            document.getElementById('damageNumbers').appendChild(div);
+            
+            setTimeout(() => div.remove(), 1000);
+        }
+
+        function getWaveConfig(wave) {
+            const configs = [];
+            const baseCount = 5 + wave * 2;
+            
+            for (let i = 0; i < baseCount; i++) {
+                configs.push({ type: 'normal', delay: i * 1000 });
+            }
+            
+            if (wave >= 3) {
+                const fastCount = Math.floor(wave / 2);
+                for (let i = 0; i < fastCount; i++) {
+                    configs.push({ type: 'fast', delay: 2000 + i * 800 });
+                }
+            }
+            
+            if (wave >= 5) {
+                const tankCount = Math.floor((wave - 4) / 2);
+                for (let i = 0; i < tankCount; i++) {
+                    configs.push({ type: 'tank', delay: 3000 + i * 2000 });
+                }
+            }
+            
+            if (wave >= 7) {
+                const spitterCount = Math.floor((wave - 6) / 2);
+                for (let i = 0; i < spitterCount; i++) {
+                    configs.push({ type: 'spitter', delay: 4000 + i * 1500 });
+                }
+            }
+            
+            if (wave === 10 || wave === 15) {
+                configs.push({ type: 'boss', delay: 8000, isBoss: true });
+            }
+            
+            return configs.sort((a, b) => a.delay - b.delay);
+        }
+
+        let spawnTimer = 0;
+        let currentWaveConfigs = [];
+        let spawnIndex = 0;
+
+        function startWave() {
+            gameState.waveInProgress = true;
+            gameState.allZombiesSpawned = false;
+            currentWaveConfigs = getWaveConfig(gameState.wave);
+            spawnIndex = 0;
+            spawnTimer = 0;
+            
+            const announcement = document.getElementById('waveAnnouncement');
+            announcement.textContent = `波次 ${gameState.wave} 开始!`;
+            announcement.style.display = 'block';
+            setTimeout(() => {
+                announcement.style.display = 'none';
+            }, 2000);
+
+            if (currentWaveConfigs.some(c => c.isBoss)) {
+                setTimeout(() => {
+                    const bossAnnouncement = document.getElementById('bossAnnouncement');
+                    bossAnnouncement.style.display = 'block';
+                    setTimeout(() => {
+                        bossAnnouncement.style.display = 'none';
+                    }, 3000);
+                }, 6000);
+            }
+        }
+
+        function updateWaveSpawning(dt) {
+            if (!gameState.waveInProgress) return;
+            
+            spawnTimer += dt * 1000;
+            
+            while (spawnIndex < currentWaveConfigs.length && 
+                   spawnTimer >= currentWaveConfigs[spawnIndex].delay) {
+                const config = currentWaveConfigs[spawnIndex];
+                zombies.push(new Zombie(config.type, gameState.wave));
+                spawnIndex++;
+            }
+            
+            if (spawnIndex >= currentWaveConfigs.length) {
+                gameState.allZombiesSpawned = true;
+            }
+        }
+
+        function checkWaveComplete() {
+            if (gameState.allZombiesSpawned && zombies.every(z => !z.isAlive)) {
+                gameState.waveInProgress = false;
+                
+                const waveBonus = 50 + gameState.wave * 20;
+                gameState.gold += waveBonus;
+                
+                if (gameState.wave % 3 === 0) {
+                    gameState.items.bomb++;
+                    gameState.items.freeze++;
+                }
+                if (gameState.wave % 5 === 0) {
+                    gameState.items.gold++;
+                    gameState.items.heal++;
+                }
+                
+                updateUI();
+                updateItemUI();
+                
+                if (gameState.wave >= CONFIG.TOTAL_WAVES) {
+                    victory();
+                } else {
+                    gameState.wave++;
+                    updateUI();
+                    
+                    setTimeout(() => {
+                        if (gameState.isPlaying) {
+                            startWave();
+                        }
+                    }, 5000);
+                }
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('gold').textContent = gameState.gold;
+            document.getElementById('lives').textContent = gameState.lives;
+            document.getElementById('wave').textContent = gameState.wave;
+            document.getElementById('kills').textContent = gameState.kills;
+            
+            updateBeastCardStates();
+        }
+
+        function updateBeastCardStates() {
+            const cards = document.querySelectorAll('.beastCard');
+            cards.forEach(card => {
+                const type = card.dataset.beast;
+                const cost = BEAST_TYPES[type].cost;
+                if (gameState.gold < cost) {
+                    card.classList.add('disabled');
+                } else {
+                    card.classList.remove('disabled');
+                }
+            });
+        }
+
+        function updateItemUI() {
+            document.getElementById('bombCount').textContent = gameState.items.bomb;
+            document.getElementById('freezeCount').textContent = gameState.items.freeze;
+            document.getElementById('goldCount').textContent = gameState.items.gold;
+            document.getElementById('healCount').textContent = gameState.items.heal;
+            
+            const itemCards = document.querySelectorAll('.itemCard');
+            itemCards.forEach(card => {
+                const type = card.dataset.item;
+                if (gameState.items[type] <= 0) {
+                    card.classList.add('disabled');
+                } else {
+                    card.classList.remove('disabled');
+                }
+            });
+        }
+
+        function showUpgradePanel(beast, screenX, screenY) {
+            const panel = document.getElementById('upgradePanel');
+            gameState.selectedPlacedBeast = beast;
+            
+            document.getElementById('upgradeBeastName').textContent = 
+                `${beast.config.emoji} ${beast.config.name} Lv.${beast.level}`;
+            document.getElementById('upgradeLevel').textContent = `等级: ${beast.level}/4`;
+            document.getElementById('upgradeDamage').textContent = `伤害: ${beast.damage}`;
+            document.getElementById('upgradeRange').textContent = `范围: ${beast.range}`;
+            document.getElementById('upgradeSpeed').textContent = `攻速: ${beast.attackSpeed.toFixed(1)}s`;
+            
+            const upgradeBtn = document.getElementById('upgradeBtn');
+            const sellBtn = document.getElementById('sellBtn');
+            
+            if (beast.level >= 4) {
+                upgradeBtn.textContent = '已满级';
+                upgradeBtn.classList.add('disabled');
+            } else {
+                const upgradeCost = beast.config.upgrades[beast.level - 1].cost;
+                upgradeBtn.textContent = `升级 (💰 ${upgradeCost})`;
+                if (gameState.gold >= upgradeCost) {
+                    upgradeBtn.classList.remove('disabled');
+                } else {
+                    upgradeBtn.classList.add('disabled');
+                }
+            }
+            
+            sellBtn.textContent = `出售 (返还 💰 ${beast.getSellValue()})`;
+            
+            let panelX = screenX + 20;
+            let panelY = screenY - 50;
+            
+            const maxX = window.innerWidth - 250;
+            const maxY = window.innerHeight - 250;
+            panelX = Math.min(panelX, maxX);
+            panelY = Math.max(20, Math.min(panelY, maxY));
+            
+            panel.style.left = panelX + 'px';
+            panel.style.top = panelY + 'px';
+            panel.style.display = 'block';
+        }
+
+        function hideUpgradePanel() {
+            document.getElementById('upgradePanel').style.display = 'none';
+            gameState.selectedPlacedBeast = null;
+        }
+
+        function useItem(type, x, y) {
+            if (gameState.items[type] <= 0) return false;
+            
+            switch (type) {
+                case 'bomb':
+                    gameState.items.bomb--;
+                    const radius = ITEM_TYPES.bomb.radius;
+                    for (const zombie of zombies) {
+                        if (zombie.isAlive) {
+                            const dist = Math.hypot(zombie.x - x, zombie.y - y);
+                            if (dist <= radius) {
+                                const damage = ITEM_TYPES.bomb.damage * (1 - dist / radius * 0.5);
+                                zombie.takeDamage(damage);
+                            }
+                        }
+                    }
+                    createParticles(x, y, '#ff4444', 40);
+                    createParticles(x, y, '#ff8800', 30);
+                    break;
+                    
+                case 'freeze':
+                    gameState.items.freeze--;
+                    const duration = ITEM_TYPES.freeze.duration;
+                    for (const zombie of zombies) {
+                        if (zombie.isAlive) {
+                            zombie.frozen = true;
+                            createParticles(zombie.x, zombie.y, '#00ffff', 10);
+                        }
+                    }
+                    effects.push({ type: 'freeze', duration: duration, startTime: Date.now() });
+                    setTimeout(() => {
+                        for (const zombie of zombies) {
+                            zombie.frozen = false;
+                        }
+                    }, duration);
+                    break;
+                    
+                case 'gold':
+                    gameState.items.gold--;
+                    gameState.gold += ITEM_TYPES.gold.bonus;
+                    updateUI();
+                    createParticles(canvas.width / 2, canvas.height / 2, '#ffd700', 30);
+                    break;
+                    
+                case 'heal':
+                    gameState.items.heal--;
+                    gameState.lives = Math.min(CONFIG.INITIAL_LIVES, 
+                                               gameState.lives + ITEM_TYPES.heal.healAmount);
+                    updateUI();
+                    createParticles(basePosition.x, basePosition.y, '#ff69b4', 25);
+                    break;
+            }
+            
+            updateItemUI();
+            return true;
+        }
+
+        function drawMap() {
+            const skyGradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            skyGradient.addColorStop(0, '#87ceeb');
+            skyGradient.addColorStop(0.5, '#98fb98');
+            skyGradient.addColorStop(1, '#228b22');
+            ctx.fillStyle = skyGradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#32cd32';
+            for (let i = 0; i < 50; i++) {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                ctx.beginPath();
+                ctx.arc(x, y, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.beginPath();
+            ctx.moveTo(pathPoints[0].x, pathPoints[0].y);
+            for (let i = 1; i < pathPoints.length; i++) {
+                ctx.lineTo(pathPoints[i].x, pathPoints[i].y);
+            }
+            ctx.strokeStyle = '#8b4513';
+            ctx.lineWidth = 50;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            ctx.strokeStyle = '#654321';
+            ctx.lineWidth = 54;
+            ctx.stroke();
+            
+            ctx.strokeStyle = '#d2691e';
+            ctx.lineWidth = 46;
+            ctx.stroke();
+
+            drawBase();
+
+            if (gameState.selectedBeast) {
+                const mouseX = lastMouseX - canvas.offsetLeft;
+                const mouseY = lastMouseY - canvas.offsetTop;
+                
+                const canPlace = canPlaceBeast(mouseX, mouseY);
+                
+                ctx.beginPath();
+                ctx.arc(mouseX, mouseY, BEAST_TYPES[gameState.selectedBeast].range, 0, Math.PI * 2);
+                ctx.fillStyle = canPlace ? 'rgba(78, 205, 196, 0.2)' : 'rgba(255, 107, 107, 0.2)';
+                ctx.fill();
+                ctx.strokeStyle = canPlace ? '#4ecdc4' : '#ff6b6b';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.globalAlpha = 0.6;
+                ctx.beginPath();
+                ctx.arc(mouseX, mouseY, 25, 0, Math.PI * 2);
+                ctx.fillStyle = canPlace ? BEAST_TYPES[gameState.selectedBeast].color : '#ff6b6b';
+                ctx.fill();
+                ctx.font = '28px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(BEAST_TYPES[gameState.selectedBeast].emoji, mouseX, mouseY);
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function drawBase() {
+            ctx.beginPath();
+            ctx.arc(basePosition.x, basePosition.y, 40, 0, Math.PI * 2);
+            const baseGradient = ctx.createRadialGradient(
+                basePosition.x, basePosition.y, 0,
+                basePosition.x, basePosition.y, 40
+            );
+            baseGradient.addColorStop(0, '#4ecdc4');
+            baseGradient.addColorStop(0.7, '#44a08d');
+            baseGradient.addColorStop(1, '#2c7a7b');
+            ctx.fillStyle = baseGradient;
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            ctx.font = '36px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🏰', basePosition.x, basePosition.y);
+
+            const pulseSize = 45 + Math.sin(Date.now() / 500) * 5;
+            ctx.beginPath();
+            ctx.arc(basePosition.x, basePosition.y, pulseSize, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(78, 205, 196, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        function canPlaceBeast(x, y) {
+            for (let i = 0; i < pathPoints.length - 1; i++) {
+                const dist = distToSegment(x, y, pathPoints[i], pathPoints[i + 1]);
+                if (dist < 35) return false;
+            }
+
+            for (const beast of beasts) {
+                const dist = Math.hypot(beast.x - x, beast.y - y);
+                if (dist < 55) return false;
+            }
+
+            const distToBase = Math.hypot(basePosition.x - x, basePosition.y - y);
+            if (distToBase < 60) return false;
+
+            if (x < 30 || x > canvas.width - 30 || y < 30 || y > canvas.height - 30) {
+                return false;
+            }
+
+            return true;
+        }
+
+        function distToSegment(px, py, v, w) {
+            const l2 = (w.x - v.x) ** 2 + (w.y - v.y) ** 2;
+            if (l2 === 0) return Math.hypot(px - v.x, py - v.y);
+            let t = ((px - v.x) * (w.x - v.x) + (py - v.y) * (w.y - v.y)) / l2;
+            t = Math.max(0, Math.min(1, t));
+            return Math.hypot(px - (v.x + t * (w.x - v.x)), py - (v.y + t * (w.y - v.y)));
+        }
+
+        let lastTime = 0;
+        let lastMouseX = 0;
+        let lastMouseY = 0;
+
+        function gameLoop(currentTime) {
+            if (!gameState.isPlaying) return;
+            
+            const dt = (currentTime - lastTime) / 1000;
+            lastTime = currentTime;
+
+            updateWaveSpawning(dt);
+
+            for (const beast of beasts) {
+                beast.update(dt);
+            }
+
+            for (const zombie of zombies) {
+                zombie.update(dt);
+            }
+
+            for (const proj of projectiles) {
+                proj.update(dt);
+            }
+
+            for (const particle of particles) {
+                particle.update(dt);
+            }
+
+            beasts = beasts.filter(b => true);
+            zombies = zombies.filter(z => z.isAlive);
+            projectiles = projectiles.filter(p => p.isAlive);
+            particles = particles.filter(p => p.life > 0);
+
+            checkWaveComplete();
+
+            drawMap();
+
+            for (const beast of beasts) {
+                beast.draw(ctx);
+            }
+
+            for (const zombie of zombies) {
+                zombie.draw(ctx);
+            }
+
+            for (const proj of projectiles) {
+                proj.draw(ctx);
+            }
+
+            for (const particle of particles) {
+                particle.draw(ctx);
+            }
+
+            for (const effect of effects) {
+                if (effect.type === 'freeze') {
+                    const elapsed = Date.now() - effect.startTime;
+                    if (elapsed < effect.duration) {
+                        ctx.fillStyle = `rgba(0, 255, 255, ${0.1 * (1 - elapsed / effect.duration)})`;
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    }
+                }
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function startGame() {
+            gameState = {
+                gold: CONFIG.INITIAL_GOLD,
+                lives: CONFIG.INITIAL_LIVES,
+                wave: 1,
+                kills: 0,
+                isPlaying: true,
+                isPaused: false,
+                selectedBeast: null,
+                selectedPlacedBeast: null,
+                waveInProgress: false,
+                allZombiesSpawned: false,
+                items: {
+                    bomb: 3,
+                    freeze: 3,
+                    gold: 2,
+                    heal: 2
+                }
+            };
+
+            beasts = [];
+            zombies = [];
+            projectiles = [];
+            particles = [];
+            effects = [];
+            spawnIndex = 0;
+            spawnTimer = 0;
+
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('gameOverScreen').style.display = 'none';
+            document.getElementById('victoryScreen').style.display = 'none';
+
+            updateUI();
+            updateItemUI();
+
+            lastTime = performance.now();
+            requestAnimationFrame(gameLoop);
+
+            setTimeout(() => {
+                startWave();
+            }, 2000);
+        }
+
+        function gameOver() {
+            gameState.isPlaying = false;
+            document.getElementById('finalKills').textContent = gameState.kills;
+            document.getElementById('gameOverScreen').style.display = 'flex';
+        }
+
+        function victory() {
+            gameState.isPlaying = false;
+            document.getElementById('victoryKills').textContent = gameState.kills;
+            document.getElementById('victoryScreen').style.display = 'flex';
+        }
+
+        document.getElementById('startBtn').addEventListener('click', startGame);
+        document.getElementById('restartBtn').addEventListener('click', startGame);
+        document.getElementById('victoryRestartBtn').addEventListener('click', startGame);
+
+        document.querySelectorAll('.beastCard').forEach(card => {
+            card.addEventListener('click', () => {
+                const type = card.dataset.beast;
+                if (gameState.gold >= BEAST_TYPES[type].cost) {
+                    gameState.selectedBeast = type;
+                    hideUpgradePanel();
+                    
+                    document.querySelectorAll('.beastCard').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                }
+            });
+        });
+
+        document.querySelectorAll('.itemCard').forEach(card => {
+            card.addEventListener('click', () => {
+                const type = card.dataset.item;
+                if (gameState.items[type] > 0) {
+                    if (type === 'bomb' || type === 'freeze') {
+                        gameState.selectedItem = type;
+                        gameState.selectedBeast = null;
+                        document.querySelectorAll('.beastCard').forEach(c => c.classList.remove('selected'));
+                    } else {
+                        useItem(type, canvas.width / 2, canvas.height / 2);
+                    }
+                }
+            });
+        });
+
+        document.getElementById('upgradeBtn').addEventListener('click', () => {
+            if (gameState.selectedPlacedBeast && gameState.selectedPlacedBeast.level < 4) {
+                const cost = gameState.selectedPlacedBeast.config.upgrades[gameState.selectedPlacedBeast.level - 1].cost;
+                if (gameState.gold >= cost) {
+                    gameState.selectedPlacedBeast.upgrade();
+                    showUpgradePanel(gameState.selectedPlacedBeast, 
+                        parseInt(document.getElementById('upgradePanel').style.left),
+                        parseInt(document.getElementById('upgradePanel').style.top));
+                }
+            }
+        });
+
+        document.getElementById('sellBtn').addEventListener('click', () => {
+            if (gameState.selectedPlacedBeast) {
+                gameState.gold += gameState.selectedPlacedBeast.getSellValue();
+                const index = beasts.indexOf(gameState.selectedPlacedBeast);
+                if (index > -1) {
+                    beasts.splice(index, 1);
+                }
+                hideUpgradePanel();
+                updateUI();
+            }
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+        });
+
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            if (gameState.selectedItem === 'bomb') {
+                useItem('bomb', x, y);
+                gameState.selectedItem = null;
+                return;
+            }
+            if (gameState.selectedItem === 'freeze') {
+                useItem('freeze', x, y);
+                gameState.selectedItem = null;
+                return;
+            }
+
+            let clickedBeast = null;
+            for (const beast of beasts) {
+                const dist = Math.hypot(beast.x - x, beast.y - y);
+                if (dist < 30) {
+                    clickedBeast = beast;
+                    break;
+                }
+            }
+
+            if (clickedBeast) {
+                gameState.selectedBeast = null;
+                document.querySelectorAll('.beastCard').forEach(c => c.classList.remove('selected'));
+                showUpgradePanel(clickedBeast, e.clientX, e.clientY);
+            } else if (gameState.selectedBeast) {
+                if (canPlaceBeast(x, y) && gameState.gold >= BEAST_TYPES[gameState.selectedBeast].cost) {
+                    gameState.gold -= BEAST_TYPES[gameState.selectedBeast].cost;
+                    beasts.push(new Beast(gameState.selectedBeast, x, y));
+                    updateUI();
+                    createParticles(x, y, BEAST_TYPES[gameState.selectedBeast].color, 15);
+                }
+            } else {
+                hideUpgradePanel();
+            }
+        });
+
+        canvas.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            gameState.selectedBeast = null;
+            gameState.selectedItem = null;
+            document.querySelectorAll('.beastCard').forEach(c => c.classList.remove('selected'));
+            hideUpgradePanel();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case '1':
+                    if (gameState.gold >= BEAST_TYPES.dragon.cost) {
+                        gameState.selectedBeast = 'dragon';
+                        document.querySelectorAll('.beastCard').forEach(c => c.classList.remove('selected'));
+                        document.querySelector('[data-beast="dragon"]').classList.add('selected');
+                    }
+                    break;
+                case '2':
+                    if (gameState.gold >= BEAST_TYPES.phoenix.cost) {
+                        gameState.selectedBeast = 'phoenix';
+                        document.querySelectorAll('.beastCard').forEach(c => c.classList.remove('selected'));
+                        document.querySelector('[data-beast="phoenix"]').classList.add('selected');
+                    }
+                    break;
+                case '3':
+                    if (gameState.gold >= BEAST_TYPES.turtle.cost) {
+                        gameState.selectedBeast = 'turtle';
+                        document.querySelectorAll('.beastCard').forEach(c => c.classList.remove('selected'));
+                        document.querySelector('[data-beast="turtle"]').classList.add('selected');
+                    }
+                    break;
+                case '4':
+                    if (gameState.gold >= BEAST_TYPES.tiger.cost) {
+                        gameState.selectedBeast = 'tiger';
+                        document.querySelectorAll('.beastCard').forEach(c => c.classList.remove('selected'));
+                        document.querySelector('[data-beast="tiger"]').classList.add('selected');
+                    }
+                    break;
+                case '5':
+                    if (gameState.gold >= BEAST_TYPES.unicorn.cost) {
+                        gameState.selectedBeast = 'unicorn';
+                        document.querySelectorAll('.beastCard').forEach(c => c.classList.remove('selected'));
+                        document.querySelector('[data-beast="unicorn"]').classList.add('selected');
+                    }
+                    break;
+                case 'Escape':
+                    gameState.selectedBeast = null;
+                    gameState.selectedItem = null;
+                    document.querySelectorAll('.beastCard').forEach(c => c.classList.remove('selected'));
+                    hideUpgradePanel();
+                    break;
+                case 'q':
+                case 'Q':
+                    if (gameState.items.bomb > 0) {
+                        gameState.selectedItem = 'bomb';
+                        gameState.selectedBeast = null;
+                        document.querySelectorAll('.beastCard').forEach(c => c.classList.remove('selected'));
+                    }
+                    break;
+                case 'w':
+                case 'W':
+                    if (gameState.items.freeze > 0) {
+                        gameState.selectedItem = 'freeze';
+                        gameState.selectedBeast = null;
+                        document.querySelectorAll('.beastCard').forEach(c => c.classList.remove('selected'));
+                    }
+                    break;
+                case 'e':
+                case 'E':
+                    if (gameState.items.gold > 0) {
+                        useItem('gold', canvas.width / 2, canvas.height / 2);
+                    }
+                    break;
+                case 'r':
+                case 'R':
+                    if (gameState.items.heal > 0) {
+                        useItem('heal', canvas.width / 2, canvas.height / 2);
+                    }
+                    break;
+            }
+        });
+    </script>
+</body>
+</html>
